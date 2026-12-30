@@ -1,0 +1,8 @@
+/build/
+/release/
+.vs/
+*.user
+*.suo
+*.dsv
+*.moddsv
+*.log
