@@ -1,4 +1,4 @@
-# AE 0.13.2 · Digital Network
+# AE 0.14.0 · Digital Network
 
 AE is a single-player mod for Dyson Sphere Program. Place a controller and a drive, then put machines inside the controller's range. They join by themselves, keep every product in stock and stop at the limit you choose. The game interface uses Simplified Chinese. The labels in this guide are English translations.
 
@@ -56,7 +56,7 @@ With "Controller III" the network sprays ingredients with proliferator from stoc
 |---|---|
 | "Stock" | Click an item for details. Shift-click takes one stack. Ctrl-click takes as much as fits. Click with an item in hand to deposit it |
 | "Production" | Stock and limit, working machines, rate per minute and the missing input for every product |
-| "Capacity" | What all connected machines could make and use per minute at full speed, shortages first, with the number of machines missing. Click an item to see what uses it |
+| "Capacity" | What all connected machines could make and use per minute at full speed, shortages first, with the number of machines missing. Click an item to see what uses it, hold the mouse on its picture for the item window with the recipe. "≈" marks the highest rate measured in the last hour, used where a machine of another mod reports none |
 | "Devices" | Machines in range that could not join and why, followed by the AE buildings |
 
 "Store all" moves resources, materials, components, products and matrices. Buildings, ammunition, fuel rods, warpers, filtered cells and the backpack minimum stay with you. Opening an empty drive shows the network stock. Items placed inside a drive move into the network.

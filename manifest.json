@@ -1,7 +1,7 @@
 {
   "name": "AE",
   "author": "Local",
-  "version_number": "0.13.2",
+  "version_number": "0.14.0",
   "website_url": "",
   "description": "Digital storage with stock limits. Machines in range join automatically and keep every product in supply.",
   "dependencies": [

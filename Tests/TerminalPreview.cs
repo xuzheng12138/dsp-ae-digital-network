@@ -69,6 +69,8 @@ namespace AE {
             Art(x,y,w,h,null,on?new Color(.27f,.61f,.72f,.9f):new Color(.36f,.5f,.55f,.55f));
             Label(x+2,y,w-4,h,text,cmd==null?Muted:Ice,h<=24?12:13,TextAnchor.MiddleCenter);
         }
+        public bool Tipped(){return false;}
+        public void ItemAt(int x,int y,int size,int id,Action cmd){Icon(x,y,size,id);}
         public void Icon(int x,int y,int size,int id){
             if(id==1001){
                 using(var state=new GraphicsStateScope(g)){
@@ -135,7 +137,7 @@ namespace AE {
                 new LoadRow{Item=1203,Name="电磁涡轮驱动装置",Use=7.5,State="没有机器生产"},
                 new LoadRow{Item=1102,Name="磁铁",Make=11200,Use=20900,Rate=11100,State="缺 9.7k  加 8 台"},
                 new LoadRow{Item=1101,Name="铁块",Make=360,Use=345,Rate=348,State="富余 15",Good=true},
-                new LoadRow{Item=1120,Name="氢",Make=96,Use=120,Rate=90,State="另有外部供货",Good=true},
+                new LoadRow{Item=1120,Name="氢",Make=96,MakeSeen=true,Use=120,Rate=90,State="另有外部供货",Good=true},
                 new LoadRow{Item=6001,Name="电磁矩阵",Make=45,Rate=40,State="无消耗",Good=true}};
         }
         public List<DeviceRow> Devices(){

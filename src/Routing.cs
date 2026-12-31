@@ -106,8 +106,12 @@ namespace AE {
         public double Make,Use;
         // Also arrives by station or port, so the machines alone prove no shortage.
         public bool Open;
+        // From a building of another mod, which may use up its goods itself.
+        public bool Own;
+        // Not known from a recipe or a report: the highest rate the game's own statistics have seen.
+        public bool MakeSeen,UseSeen;
         public readonly Dictionary<int,double> Users=new Dictionary<int,double>();
-        public bool Short {get{return !Open && Use-Make>Use*.005;}}
+        public bool Short {get{return !Open && !MakeSeen && !UseSeen && Use-Make>Use*.005;}}
         // Further machines like the present ones that would close the gap.
         public int More {get{return !Short || Makers==0 || Make<=0?0:(int)Math.Min(99999,Math.Ceiling((Use-Make)/(Make/Makers)-1e-6));}}
         // Shortages first and the worst on top, then the tightest supply.
@@ -134,7 +138,7 @@ namespace AE {
             need=new Dictionary<int,int>(),total=new Dictionary<int,int>(),hold=new Dictionary<int,int>();
         readonly HashSet<int> path=new HashSet<int>();
         readonly HashSet<int> sources=new HashSet<int>();
-        struct Supplier {internal int Item;internal bool Busy,Open;internal double Rate;}
+        struct Supplier {internal int Item;internal bool Busy,Open,Own;internal double Rate;}
         struct Drain {internal int Item,User;internal double Rate;}
         readonly List<Supplier> suppliers=new List<Supplier>();
         readonly List<Drain> drains=new List<Drain>();
@@ -157,7 +161,7 @@ namespace AE {
             }
         }
         // Miners and linked stations bring goods in without a recipe.
-        public void Source(int item,bool busy,double rate=0,bool open=false){suppliers.Add(new Supplier{Item=item,Busy=busy,Rate=rate,Open=open});sources.Add(item);}
+        public void Source(int item,bool busy,double rate=0,bool open=false,bool own=false){suppliers.Add(new Supplier{Item=item,Busy=busy,Rate=rate,Open=open,Own=own});sources.Add(item);}
         // Labs, launchers and generators use goods without a recipe. User names the building.
         public void Use(int item,double rate,int user){if(item>0 && rate>0)drains.Add(new Drain{Item=item,Rate=rate,User=user});}
         public void Deliver(int item,int n){if(n>0){Note(item,n);arriving.Add(item);}}
@@ -280,7 +284,8 @@ namespace AE {
             var l=At(all,item);double old;l.Use+=rate;l.Users.TryGetValue(user,out old);l.Users[user]=old+rate;
         }
         // Built only while the capacity page is open.
-        public List<Load> Capacity(Net net){
+        // Seen returns the highest measured rate of an item (true: made, false: used). It only fills gaps.
+        public List<Load> Capacity(Net net,Func<int,bool,double> seen=null){
             var all=new Dictionary<int,Load>();
             Can can=null;foreach(var c in Sprayer.Cans)if(net.Stock.Get(c.Item)>0 || net.Sprayer.Left(c.Item)>0){can=c;break;}
             foreach(var m in Machines){
@@ -291,9 +296,13 @@ namespace AE {
                 // Spraying is work for the proliferator, one use per ingredient.
                 if(can!=null && m.Coat && net.Sprays(r.Out[0],m.Productive))Spend(all,can.Item,goods/can.Uses,r.Out[0]);
             }
-            foreach(var s in suppliers){var l=At(all,s.Item);if(s.Rate>0){l.Makers++;l.Make+=s.Rate;}l.Open|=s.Open;}
+            foreach(var s in suppliers){var l=At(all,s.Item);if(s.Rate>0){l.Makers++;l.Make+=s.Rate;}l.Open|=s.Open;l.Own|=s.Own;}
             foreach(var d in drains)Spend(all,d.Item,d.Rate,d.User);
             foreach(var l in all.Values)if(arriving.Contains(l.Item) || arrived.Contains(l.Item))l.Open=true;
+            if(seen!=null)foreach(var l in all.Values){
+                if(l.Make<=0 && (l.Own || l.Open)){l.Make=Math.Max(0,seen(l.Item,true));l.MakeSeen=l.Make>0;}
+                if(l.Use<=0 && l.Own){l.Use=Math.Max(0,seen(l.Item,false));l.UseSeen=l.Use>0;}
+            }
             var rows=new List<Load>(all.Values);rows.Sort(Load.Compare);return rows;
         }
         public void Measure(long tick){

@@ -144,6 +144,14 @@ class Checks {
         Check(at(50).Use==8 && at(50).Short,"spraying counts as proliferator use");Sprayer.Cans=new Can[0];
         r.Measure(0);r.Deliver(2,5);r.Measure(700);loads=r.Capacity(g);bool heard=at(2).Open;r.Measure(1400);loads=r.Capacity(g);
         Check(heard && !at(2).Open && at(2).Short,"port deliveries count as outside supply until they stop");
+        // Gaps are filled from the game's statistics, everything known stays as it is.
+        r.ResetView();r.Offer(new Machine{Recipe=ore,Served=new int[1],Spray=new int[1],Produced=new int[1],Pace=60});
+        r.Source(61,true,0,false,true);r.Source(62,true,30,false,true);r.Source(63,true,0,true);r.Use(62,90,5);r.Use(64,4,5);
+        loads=r.Capacity(g,delegate(int item,bool make){return item==2 || item==64?999:make?120:70;});
+        Check(at(61).Make==120 && at(61).MakeSeen && at(61).Use==70 && at(61).UseSeen && !at(61).Short,"a machine that reports nothing shows its measured rates");
+        Check(at(62).Make==30 && !at(62).MakeSeen && at(62).Short && at(63).Make==120 && at(63).Use==0,"a reported rate wins over a measured one");
+        Check(at(2).Make==60 && !at(2).MakeSeen && at(64).Make==0 && at(64).Short,"goods the network does not receive are not counted");
+        Check(r.Capacity(g).Find(x=>x.Item==61).Make==0,"without statistics nothing is guessed");
         r.ResetView();Check(r.Capacity(g).Count==0,"capacity follows the current machines");
 
         // Coverage

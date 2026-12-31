@@ -28,7 +28,7 @@ namespace AE {
                 m.Busy=Clients.Serve(net.Stock,c,Room,router.Note)>0;
                 int proto=f.entityPool[m.Entity].protoId;
                 if(c.Uses!=null)foreach(int item in c.Need)router.Use(item,c.Uses(item),proto);
-                foreach(int item in c.Give)router.Source(item,m.Busy,c.Makes==null?0:c.Makes(item));
+                foreach(int item in c.Give)router.Source(item,m.Busy,c.Makes==null?0:c.Makes(item),false,true);
             }catch(Exception ex){m.Reason=Lost(m,ex);}
         }
     }

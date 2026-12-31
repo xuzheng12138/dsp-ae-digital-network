@@ -269,6 +269,11 @@ static class ForgeRun {
         AE.StockStat.Add(stat,net,true);
         var line=stat.productPool[stat.productIndices[1301]];
         Check(line.storageCount==50 && line.detailedStorageCounts[0]==47 && stat.productCursor==rows,"statistics add network stock without creating rows");
+        // The game's books filled by hand: the ring starts at the cursor, so newest and oldest steps are not one minute.
+        line.count[1800+249]=50;line.count[1800+250]=70;line.cursor[3]=250;for(int i=0;i<10;i++)line.count[1800+400+i]=9;line.count[1800+3600+5]=33;line.total[1]=60;line.total[8]=30;
+        var hour=new long[600];AE.StockStat.Hourly(stat,1301,true,hour);var spent=new long[600];AE.StockStat.Hourly(stat,1301,false,spent);
+        Check(hour[599]==50 && hour[0]==70 && AE.StockStat.Best(hour)==90 && AE.StockStat.Best(spent)==33,"the best minute of the last hour comes from the game's books");
+        Check(AE.StockStat.Now(stat,1301,true)==60 && AE.StockStat.Now(stat,1301,false)==30 && AE.StockStat.Now(stat,1104,true)==0 && AE.StockStat.Now(null,1301,true)==0,"the last minute comes from the game's books");
         var recount=typeof(ProductionExtraInfoCalculator).GetMethod("CalculateFactory",Any|BindingFlags.Static);
         var refresh=typeof(ProductionStatistics).GetMethod("RefreshItemsStorageCountWithFactory");
         Check(recount!=null && recount.GetParameters()[0].Name=="gameData" && recount.GetParameters()[1].Name=="factory" && refresh.GetParameters()[0].Name=="factory","statistics hooks match the installed game");

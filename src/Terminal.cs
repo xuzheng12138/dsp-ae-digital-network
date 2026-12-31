@@ -209,6 +209,13 @@ namespace AE {
                 Carry=net.CarryOf(id)});
             return rows;
         }
+        // Planets whose machines belong to the shown network.
+        IEnumerable<FactoryProductionStat> Books(){
+            var all=GameMain.statistics.production.factoryStatPool;
+            foreach(var w in worlds.Values)if(w.Net==net && w.Factory!=null && w.Factory.index>=0 && w.Factory.index<all.Length && all[w.Factory.index]!=null)yield return all[w.Factory.index];
+        }
+        int SeenNow(int item){long n=0;foreach(var s in Books())n+=StockStat.Now(s,item,true);return (int)Math.Min(1000000000L,n);}
+        double SeenMost(int item,bool made){var steps=new long[600];foreach(var s in Books())StockStat.Hourly(s,item,made,steps);return StockStat.Best(steps);}
         static int Ordered(Net net,int item){int n=0;foreach(var o in net.Orders)if(o.Item==item)n+=o.Left;return n;}
         List<ProductRow> ITerminal.Products(){
             var rows=new List<ProductRow>();
@@ -218,10 +225,12 @@ namespace AE {
         }
         List<LoadRow> ITerminal.Loads(int selected){
             var rows=new List<LoadRow>();if(!net.CanRun)return rows;
-            foreach(var l in router.Capacity(net)){
-                var r=new LoadRow{Item=l.Item,Name=Label(l.Item),Make=l.Make,Use=l.Use,Good=!l.Short};
+            foreach(var l in router.Capacity(net,SeenMost)){
+                var r=new LoadRow{Item=l.Item,Name=Label(l.Item),Make=l.Make,Use=l.Use,Good=!l.Short,MakeSeen=l.MakeSeen,UseSeen=l.UseSeen};
                 router.Rate.TryGetValue(l.Item,out r.Rate);
-                r.State=l.Use<=0?"无消耗":l.Open?"另有外部供货":l.Make<=0?"没有机器生产":
+                // Only the surplus of such a building reaches the network, the game knows all of it.
+                if(l.Own)r.Rate=Math.Max(r.Rate,SeenNow(l.Item));
+                r.State=l.Use<=0?"无消耗":l.Open?"另有外部供货":l.Make<=0?"没有机器生产":l.MakeSeen || l.UseSeen?"实测，仅供参考":
                     l.Short?"缺 "+TerminalView.Speed(l.Use-l.Make)+(l.More>0?"  加 "+l.More+" 台":""):l.Make-l.Use<.05?"刚好够用":"富余 "+TerminalView.Speed(l.Make-l.Use);
                 if(l.Item==selected){
                     var users=new List<KeyValuePair<int,double>>(l.Users);

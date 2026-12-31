@@ -17,7 +17,7 @@ namespace AE {
         public int Item,Rate;
         public double Make,Use;
         public string Name,State,Detail;
-        public bool Good;
+        public bool Good,MakeSeen,UseSeen;
     }
     internal sealed class DeviceRow {
         public int Icon;
@@ -81,6 +81,7 @@ namespace AE {
         internal static readonly string[] Tabs={"库存","生产","产能","设备"};
         public int Tab,Page,Selected;
         public bool ByCount;
+        List<int> order=new List<int>();
         public string Search="",Amount="100";
         readonly Dock d;readonly ITerminal host;
         const int RowTop=122,RowPitch=36,Rows=6;
@@ -252,6 +253,9 @@ namespace AE {
             d.Label(190,88,222,28,"缺口大的排在最前",Dock.Muted,13);
             var list=new List<LoadRow>();
             foreach(var r in host.Loads(Selected))if(Match(r.Name,r.Item))list.Add(r);
+            // Rows keep their places while an item window is open, so it does not lose its item.
+            if(d.Tipped())list.Sort(delegate(LoadRow a,LoadRow b){int x=order.IndexOf(a.Item),y=order.IndexOf(b.Item);return x<0 && y<0?a.Item.CompareTo(b.Item):x<0?1:y<0?-1:x.CompareTo(y);});
+            order.Clear();foreach(var r in list)order.Add(r.Item);
             Pager(list.Count,Rows);
             if(list.Count==0){
                 d.Label(24,176,502,34,Search!=""?"没有匹配的物品。":"网络里还没有运转的机器。",Dock.Ice,16,TextAnchor.MiddleCenter);
@@ -267,16 +271,16 @@ namespace AE {
                 var r=list[i];int y=tray.Y(i-first);
                 if(r.Item==Selected)chosen=r;
                 d.ActionAt(25,y,500,RowPitch,"",Do(delegate{Selected=r.Item;host.ClearNote();}),r.Item==Selected,true);
-                d.Icon(31,y+5,26,r.Item);
+                d.ItemAt(31,y+5,26,r.Item,Do(delegate{Selected=r.Item;host.ClearNote();}));
                 d.Label(66,y+2,116,31,r.Name,Dock.Ice,14);
-                d.Label(180,y+2,64,31,Speed(r.Make),r.Good?Dock.Ice:Dock.Gold,14,TextAnchor.MiddleRight);
-                d.Label(250,y+2,72,31,Speed(r.Use),Dock.Ice,14,TextAnchor.MiddleRight);
+                d.Label(180,y+2,64,31,(r.MakeSeen?"≈":"")+Speed(r.Make),r.Good?Dock.Ice:Dock.Gold,14,TextAnchor.MiddleRight);
+                d.Label(250,y+2,72,31,(r.UseSeen?"≈":"")+Speed(r.Use),Dock.Ice,14,TextAnchor.MiddleRight);
                 d.Label(328,y+2,66,31,r.Rate>0?Short(r.Rate):"-",Dock.Muted,13,TextAnchor.MiddleRight);
                 d.Label(396,y+2,122,31,r.State,r.Good?Dock.Active:Dock.Gold,13,TextAnchor.MiddleRight);
             }
             if(chosen==null)d.Label(24,370,502,24,"单击一行，查看它被谁消耗。",Dock.Muted,14,TextAnchor.MiddleCenter);
             else d.Label(24,370,502,24,chosen.Detail,Dock.Ice,13,TextAnchor.MiddleCenter);
-            d.Label(24,395,502,24,"按接入网络的机器全部满速、满电计算，包含当前的增产剂效果。",Dock.Muted,13,TextAnchor.MiddleCenter);
+            d.Label(24,395,502,24,"按接入的机器满速、满电计算，含增产剂。≈ 是近一小时实测的最高值。",Dock.Muted,13,TextAnchor.MiddleCenter);
         }
         void DevicePage(){
             var list=host.Devices();const int size=7;Pager(list.Count,size);

@@ -174,8 +174,18 @@ namespace AE {
         public void Icon(int x,int y,int size,int item){
             var p=LDB.items.Select(item);if(p!=null && p.iconSprite!=null)Art(x,y,size,size,p.iconSprite,Picture);
         }
+        // A picture that opens the game's own item window under the mouse. A click goes to the row behind it.
+        public void ItemAt(int x,int y,int size,int item,Action click){
+            ActionAt(x-3,y-3,size+6,size+6,"",click,false,true,false,item);Icon(x,y,size,item);
+        }
+        public bool Tipped(){foreach(var t in targets[2])if(t.widget.tips.itemId>0 && t.widget.isActiveAndEnabled && t.widget.tipShowing)return true;return false;}
+        static void Tip(UIButton b,int item){
+            if(b.tips.itemId==item)return;
+            b.CloseTip();b.tips.itemId=item;b.tips.itemCount=0;b.tips.itemInc=0;b.tips.type=UIButton.ItemTipType.Item;
+            b.tips.corner=3;b.tips.delay=.2f;b.tips.offset=Vector2.zero;
+        }
         // Three native controls: the small window button, the tab and the list row.
-        public void ActionAt(int x,int y,int w,int h,string caption,Action click,bool active=false,bool cell=false,bool tab=false){
+        public void ActionAt(int x,int y,int w,int h,string caption,Action click,bool active=false,bool cell=false,bool tab=false,int item=0){
             int kind=cell?2:tab?1:0;var list=targets[kind];
             if(used[kind]==list.Count){
                 var t=new Target();
@@ -186,7 +196,7 @@ namespace AE {
                 else t.widget.onClick+=delegate(int data){if(t.command!=null)t.command();};
                 list.Add(t);
             }
-            var target=list[used[kind]++];target.command=click;
+            var target=list[used[kind]++];target.command=click;Tip(target.widget,item);
             var r=(RectTransform)target.widget.transform;At(r,x,y,w,h);r.SetAsLastSibling();
             if(target.button!=null)target.button.interactable=click!=null;
             if(kind==0)Skin.Lit(target.button,active);else target.widget.highlighted=active;
