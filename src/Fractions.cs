@@ -13,6 +13,13 @@ namespace AE {
             if(id<=0)return "设备类型不符";
             var pool=w.Factory.factorySystem.fractionatorPool;
             if(Fraction.Belted(ref pool[id])){w.NextScan=0;return "已接传送带";}
+#if RING
+            if(RingActive && net.CanRun){
+                int want=RingFluid(pool[id].fluidId,pool[id].productId);
+                if(want<=0)return "缺原液或产物已满";
+                if(want!=pool[id].fluidId)ChangeFluid(w.Factory,ref pool[id],want);
+            }
+#endif
             if(pool[id].fluidId<=0){
                 var all=RecipeProto.fractionatorRecipes;
                 if(all==null || all.Length==0)return "没有可用配方";

@@ -103,7 +103,7 @@ namespace AE {
                 if(fuelMenu!=null)fuelMenu.Remove();
                 fuelMenu=new Dock(host,FuelGrid.Width,100,Frame.Popup);
             }
-            var needs=Fuels(f.powerSystem.genPool[e.powerGenId].fuelMask);var rows=FuelList(needs);
+            var needs=Fuels(f,f.powerSystem.genPool[e.powerGenId].fuelMask);var rows=FuelList(needs);
             int chosen=BurnerChoice(f,e.id,needs);
             fuelMenu.Begin();fuelMenu.Root.sizeDelta=new Vector2(FuelGrid.Width,FuelGrid.Height(rows.Count));
             FuelMenu.Paint(fuelMenu,rows,chosen,m.Reason!=""?m.Reason:chosen==0?"先烧超出上限最多的":"有多少烧多少",Alike(f,m).Count,fuelAll,
@@ -182,7 +182,7 @@ namespace AE {
             }
             if(m.Linked && Consumes(kind))good=m.Reason=="";
             if(m.Linked && kind==Kind.Generator){
-                int fuel=BurnerChoice(f,id,Fuels(f.powerSystem.genPool[f.entityPool[id].powerGenId].fuelMask));
+                int fuel=BurnerChoice(f,id,Fuels(f,f.powerSystem.genPool[f.entityPool[id].powerGenId].fuelMask));
                 string text=fuel==0?"燃料 自动":"只烧 "+Label(fuel);
                 AddControl(text,text.Length*14+8,delegate{fuelOpen=!fuelOpen;},fuel>0 || fuelOpen);
             }

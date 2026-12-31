@@ -8,6 +8,9 @@ namespace AE {
         // which have no other automatic outlet. Anything else needs the player's word.
         int FuelMode(ItemProto p){
             int mode=net.FuelOf(p.ID);if(mode!=0)return mode;
+#if RING
+            if(p.ID==EnergyShard)return Supply.Off;
+#endif
             if(p.FuelType!=1)return Supply.Always;
             Line l;return p.ID==1030 || p.ID==1031 || router.Lines.TryGetValue(p.ID,out l) && l.Shared?Supply.Surplus:Supply.Off;
         }
@@ -41,8 +44,13 @@ namespace AE {
             foreach(var o in targets)net.SetBurner(Net.Key(f.planetId,o.Entity),new Spot(o.Pos.x,o.Pos.y,o.Pos.z),item);
             note=(fuelAll?targets.Count+" 台":"")+(item==0?"自动选择燃料":"只烧"+Label(item));
         }
-        static int[] Fuels(int mask){
-            var all=ItemProto.fuelNeeds;return all==null || mask<=0 || mask>=all.Length?null:all[mask];
+        static int[] Fuels(PlanetFactory f,int mask){
+            var all=ItemProto.fuelNeeds;var normal=all==null || mask<=0 || mask>=all.Length?null:all[mask];
+#if RING
+            return RingFuels(f,mask,normal);
+#else
+            return normal;
+#endif
         }
         void ScanConsumers(World w){
             var f=w.Factory;int tier=w.Core.Tier;
@@ -58,7 +66,7 @@ namespace AE {
         }
         void Fuel(PlanetFactory f,Member m){
             var pool=f.powerSystem.genPool;int id=f.entityPool[m.Entity].powerGenId;
-            var needs=Fuels(pool[id].fuelMask);m.Busy=false;
+            var needs=Fuels(f,pool[id].fuelMask);m.Busy=false;
             int hold=pool[id].fuelMask==1?5:2,chosen=BurnerChoice(f,m.Entity,needs);
             bool ready=chosen==0 || pool[id].fuelId==chosen || Supply.Unload(ref pool[id],net.Stock);
             if(ready && pool[id].fuelCount<hold && needs!=null){

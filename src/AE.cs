@@ -7,9 +7,9 @@ using BepInEx.Configuration;
 using UnityEngine;
 using crecheng.DSPModSave;
 
-[assembly:System.Reflection.AssemblyVersion("0.13.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.13.2.0")]
 namespace AE {
-    [BepInPlugin("local.ae.factory.network","AE","0.13.0")]
+    [BepInPlugin("local.ae.factory.network","AE","0.13.2")]
     [BepInDependency("dsp.common-api.CommonAPI","1.6.7")]
     [BepInDependency("me.xiaoye97.plugin.Dyson.LDBTool","3.0.3")]
     [CommonAPI.CommonAPISubmoduleDependency("ProtoRegistry","LocalizationModule","TabSystem")]

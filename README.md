@@ -17,7 +17,7 @@
 - **四级控制器**：覆盖 40 m / 80 m / 140 m / 整颗星球，逐级解锁发电供料、自动喷涂、太阳帆与火箭供应。
 - **四级盘柜**：4K / 32K / 256K / 1M。
 - **F7 终端**：库存、生产、产能、设备四个页面。
-- **合成器和建造栏**直接使用网络库存。
+- **合成器和建造栏**直接使用网络库存。双击建造栏里的 AE 建筑，会打开它的合成页面。
 - **每颗星球一个网络**，研究“星间互联”后自动合并。
 
 机器照常耗电，按原版速度生产，网络不会凭空产生物品。
@@ -39,7 +39,7 @@
 
 1. 安装 [r2modman](https://github.com/ebkr/r2modmanPlus/releases/latest)，打开后选择 **Dyson Sphere Program**，新建一个档案（Profile）。
 2. 在左侧 **在线（Online）** 页搜索 `CommonAPI` 并安装，按提示连同依赖一起装上。装完确认上表四个都在，版本不低于表中数字。
-3. 从 [Releases](https://github.com/xuzheng12138/dsp-ae-digital-network/releases/latest) 下载 `Local-AE-x.y.z.zip`。**不要解压**，也不要下载 Source code，那是源码。
+3. 从 [Releases](https://github.com/xuzheng12138/dsp-ae-digital-network/releases/latest) 下载 `Local-AE-x.y.z.zip`（装了星环 OrbitalRing 的请看[星环版说明](ring/README.md)，下载 `Local-AE_OrbitalRing-x.y.z.zip`）。**不要解压**，也不要下载 Source code，那是源码。
 4. 打开 **设置（Settings）**，搜索“导入本地模组”（Import local mod）并点击，点 **选择文件（Select file）**，选中刚下载的 zip。
 5. 名称和版本会自动填好。作者填 `Local`，以后每次更新都填一样的，新版才会覆盖旧版。点 **导入本地模组（Import local mod）**。
 6. 点左上角 **启动模组（Start modded）** 进入游戏。
@@ -97,7 +97,7 @@ Dyson Sphere Program\
 
 ## 详细规则
 
-以下按 0.13.0 的实际逻辑整理。文中的“库存”指网络里的数量，“上限”指这种物品的库存上限（默认 400）。
+以下按 0.13.2 的实际逻辑整理。文中的“库存”指网络里的数量，“上限”指这种物品的库存上限（默认 400）。
 
 ### 谁会留库存，谁会拿光
 
@@ -206,11 +206,11 @@ Dyson Sphere Program\
 - 每颗星球各有自己的库存、上限和加做。手动存取、合成和建造可以用到其他星球的库存，机器只用自己网络的。
 - 研究“星间互联”并掌握原版星际物流后，所有网络自动合并，设置不同时以主网络为准。合并后各星球的机器直接共用库存，不需要物流塔运输。每颗星球仍要有通电的控制器。
 
-星环兼容版另有几条不同的规则，见[发布说明](https://github.com/xuzheng12138/dsp-ae-digital-network/releases/tag/v0.13.0)。
+星环兼容版另有几条不同的规则，见[星环版说明](ring/README.md)。
 
 ## 数值限制
 
-以下为 0.13.0 的数值。
+以下为 0.13.2 的数值。
 
 **仓库**
 
@@ -256,6 +256,7 @@ Dyson Sphere Program\
 ```powershell
 .\build.ps1 -GameDir '<游戏目录>' -Profile '<r2modman 档案目录>'   # 编译并运行全部检查
 .\pack.ps1                                                          # 打包到 release
+.\pack-ring.ps1 -GameDir '<游戏目录>' -Profile '<档案目录>'          # 构建并打包星环兼容版
 ```
 
 代码结构见 [ARCHITECTURE.md](docs/ARCHITECTURE.md)，更新记录见 [CHANGELOG.md](docs/CHANGELOG.md)。

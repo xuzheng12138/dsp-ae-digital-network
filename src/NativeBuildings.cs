@@ -155,7 +155,7 @@ namespace AE {
                     m.HpMax=source.HpMax>0?source.HpMax:30000;m.OverrideName=d.Key;m.SID="";
                     m.RuinId=0;m.RuinCount=0;m.RuinLifeTime=0;m.RuinType=0;
                     a.Type=EItemType.Logistics;a.SID="";a.Grade=0;a.Upgrades=new int[0];a.HpMax=depot.HpMax;
-                    a.IconTag="aeunit"+i;a.BuildMode=1;a.UnlockKey=0;a.PreTechOverride=0;
+                    a.IconTag="aeu"+i;a.BuildMode=1;a.UnlockKey=0;a.PreTechOverride=0;
                     a.ModelIndex=m.ID;a.ModelCount=1;a.IsEntity=true;a.CanBuild=true;a.Productive=false;
                     LDB.models.modelArray[m.ID]=m;
                     ApplyIcons(i);
@@ -169,7 +169,7 @@ namespace AE {
                     var recipe=ProtoRegistry.RegisterRecipe(d.Recipe,ERecipeType.Assemble,60*(d.Level+1),items,counts,new[]{d.Item},new[]{1},d.Key+"_Info",0,units[i].GridIndex);
                     blueprints[i]=recipe;
                     if(recipe.ID!=d.Recipe)throw new InvalidOperationException("AE recipe ID remapped "+recipe.ID);
-                    recipe.Handcraft=true;recipe.NonProductive=true;recipe.Explicit=true;recipe.IconTag="aebuild"+i;
+                    recipe.Handcraft=true;recipe.NonProductive=true;recipe.Explicit=true;recipe.IconTag="aeb"+i;
                     var tech=owned[d.Gate-Research.Start];var arr=new List<int>(tech.UnlockRecipes);
                     arr.Add(d.Recipe);tech.UnlockRecipes=arr.ToArray();
                     ApplyIcons(i);
@@ -178,11 +178,11 @@ namespace AE {
                     var kind=Devices.Sockets[j];int id=Devices.Chip(kind);
                     string key="AE_Card_"+j;int grid=ProtoRegistry.GetGridIndex(tabId,j+1,4);
                     var card=ProtoRegistry.RegisterItem(id,key,key+"_D",depot.IconPath,grid,100,EItemType.Component);
-                    cards[j]=card;card.IconTag="aecard"+j;card.Productive=false;
+                    cards[j]=card;card.IconTag="aec"+j;card.Productive=false;
                     var price=Costs.For(kind,1,false);
-                    var r=ProtoRegistry.RegisterRecipe(420+j,ERecipeType.Assemble,60,
+                    var r=ProtoRegistry.RegisterRecipe(Devices.FirstCard+j,ERecipeType.Assemble,60,
                         new[]{price[0],price[2],price[4]},new[]{price[1],price[3],price[5]},new[]{id},new[]{1},key+"_D",0,grid);
-                    if(card.ID!=id||r.ID!=420+j)throw new InvalidOperationException("AE card remapped");
+                    if(card.ID!=id||r.ID!=Devices.FirstCard+j)throw new InvalidOperationException("AE card remapped");
                     cardRecipes[j]=r;r.Handcraft=true;r.Explicit=true;r.NonProductive=true;
                     // No technology unlocks these any more. See RecycleCards.
                     CardIcons(j);
@@ -229,7 +229,7 @@ namespace AE {
                 ModelProto.InitMaxModelIndex();ModelProto.InitModelIndices();ModelProto.InitModelOrders();
                 ItemProto.InitConstructableItems();
                 placedReady=true;
-                Logger.LogInfo("AE | 10 physical buildings and 3 cards loaded; models 724-733, items 10940-10952, recipes 410-422");
+                Logger.LogInfo("AE | 10 physical buildings and 3 cards loaded; models 724-733, items 10940-10952, recipes "+Devices.FirstRecipe+"-"+(Devices.FirstCard+2));
             }catch(Exception e){BuildingFailure(e);}
         }
         void ValidateBuildings(){
@@ -251,7 +251,7 @@ namespace AE {
                 ApplyTopicIcons();
                 for(int j=0;j<3;j++){
                     CardIcons(j);
-                    GameMain.history.recipeUnlocked.Remove(420+j);
+                    GameMain.history.recipeUnlocked.Remove(Devices.FirstCard+j);
                 }
                 Logger.LogInfo("AE | verified 10 buildings, build row on depot category "+storageCategory+"; sandbox="+Sandbox);
             }catch(Exception ex){BuildingFailure(ex);}

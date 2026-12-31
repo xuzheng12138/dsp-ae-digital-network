@@ -61,6 +61,9 @@ namespace AE {
             }
             if(kind==Kind.Station)m.Fixed=net.Stations.TryGetValue(key,out spot) && spot.Near(e.pos.x,e.pos.y,e.pos.z)?"":"未接入";
             if(m.Fixed=="" && sorted)m.Fixed=kind==Kind.Fraction?"已接传送带":"已接分拣器";
+#if RING
+            if(RingOwns(e.protoId)){m.Fixed="由太空电梯供料";m.Belted=true;}
+#endif
             if(m.Fixed=="" && !Known(Research.Gate(kind)))m.Fixed="需研究"+Research.Get(Research.Gate(kind)).Title;
             w.Members.Add(m);w.Index.Add(entity,m);
         }
@@ -69,7 +72,12 @@ namespace AE {
             w.Members.Clear();w.Index.Clear();w.Belted=0;
             for(int i=1;i<sys.assemblerCursor;i++)if(sys.assemblerPool[i].id==i){
                 int id=sys.assemblerPool[i].entityId;var p=f.entityPool[id].pos;
-                if(Reach.Covers(w.Zones,p.x,p.y,p.z))Include(w,id,Kind.Craft,HasSorter(f,id));
+                if(Reach.Covers(w.Zones,p.x,p.y,p.z))
+#if RING
+                    Include(w,id,Kind.Craft,StackSorter(f,id));
+#else
+                    Include(w,id,Kind.Craft,HasSorter(f,id));
+#endif
             }
             for(int i=1;i<sys.minerCursor;i++)if(sys.minerPool[i].id==i){
                 int id=sys.minerPool[i].entityId;

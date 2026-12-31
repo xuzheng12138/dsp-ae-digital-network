@@ -100,6 +100,13 @@ namespace AE {
             y=Mathf.Clamp(y,top,Mathf.Max(top,bottom-h*scale));
             Root.anchoredPosition=new Vector2(x,-y);Root.localScale=Vector3.one*scale;
         }
+        // Fills the place of the owner window: a little smaller when the screen is narrow, then the owner moves aside.
+        public Vector2 Cover(float least){
+            float left,right,top,bottom;if(Owner==null || Root==null || !ScreenEdges(out left,out right,out top,out bottom))return Vector2.zero;
+            float w=Root.sizeDelta.x,h=Root.sizeDelta.y,scale=Mathf.Clamp(Mathf.Min((right-Edge)/w,(bottom-Edge)/h),least,1);
+            Root.localScale=Vector3.one*scale;Root.anchoredPosition=new Vector2(Edge,-Edge);
+            return new Vector2(Mathf.Min(0,right-Edge-w*scale),Mathf.Max(0,Edge+h*scale-bottom));
+        }
         public void Begin(){nt=ni=nf=nc=0;used[0]=used[1]=used[2]=0;wellOn=markOn=false;Show(true);}
         static void Off(Component c){if(c.gameObject.activeSelf)c.gameObject.SetActive(false);}
         public void End(){

@@ -1,0 +1,14 @@
+{
+  "name": "AE_OrbitalRing",
+  "author": "Local",
+  "version_number": "0.13.2",
+  "website_url": "",
+  "description": "AE for OrbitalRing. Digital storage with stock limits. Machines in range join automatically and keep every product in supply.",
+  "dependencies": [
+    "xiaoye97-BepInEx-5.4.17",
+    "CommonAPI-DSPModSave-1.2.2",
+    "xiaoye97-LDBTool-3.0.3",
+    "CommonAPI-CommonAPI-1.6.7",
+    "ProfessorCat-OrbitalRing-1.0.27"
+  ]
+}

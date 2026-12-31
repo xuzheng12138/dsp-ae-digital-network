@@ -1,4 +1,4 @@
-# AE 0.13.0 · Digital Network
+# AE 0.13.2 · Digital Network
 
 AE is a single-player mod for Dyson Sphere Program. Place a controller and a drive, then put machines inside the controller's range. They join by themselves, keep every product in stock and stop at the limit you choose. The game interface uses Simplified Chinese. The labels in this guide are English translations.
 

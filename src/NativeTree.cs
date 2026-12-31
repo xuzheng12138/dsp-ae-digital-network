@@ -27,7 +27,8 @@ namespace AE {
             var tech=submit(topic.Id,topic.Key,topic.Key+"_D",topic.Key+"_C",icon,parents,
                 MatrixIds(topic.Colors),rates,topic.Hash,new int[0],
                 new Vector2(anchor.x+topic.Column*6f,anchor.y-topic.Row*4f));
-            tech.IconTag="";tech.IsLabTech=true;tech.IsHiddenTech=false;
+            // Icon tags in texts hold at most six letters or digits.
+            tech.IconTag="at"+tech.ID;tech.IsLabTech=true;tech.IsHiddenTech=false;
             tech.Published=true;tech.PreTechsImplicit=gates;
             return tech;
         }

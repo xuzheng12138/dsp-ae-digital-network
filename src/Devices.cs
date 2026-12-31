@@ -31,7 +31,13 @@ namespace AE {
         }
     }
     public static class Devices {
-        public const int FirstItem=10940,FirstRecipe=410,FirstModel=724;
+        // Saves store these numbers. OrbitalRing owns recipes 401-429, so its edition uses 460-472.
+#if RING
+        public const int FirstRecipe=460;
+#else
+        public const int FirstRecipe=410;
+#endif
+        public const int FirstItem=10940,FirstCard=FirstRecipe+10,FirstModel=724;
         public static readonly Device[] All={
             new Device(0,Kind.Core,1,Research.Start,"控制器 I","Controller I"),
             new Device(1,Kind.Core,2,Research.Core2,"控制器 II","Controller II"),

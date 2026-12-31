@@ -85,6 +85,8 @@ namespace AE {
                 btn.interactable=true;widget.button=btn;widget.enabled=true;
                 widget.tips.type=UIButton.ItemTipType.Item;widget.tips.itemId=item.ID;widget.tips.itemCount=1;
                 widget.tips.tipTitle="";widget.tips.tipText="";
+                // The game fills these in when it first paints the original; a copy made before that would never show its window.
+                widget.tips.corner=8;widget.tips.delay=.2f;widget.tips.offset=Vector2.zero;
                 var art=Part<Image>(rt,"icon");var num=Part<Text>(rt,"count");var label=Part<Text>(rt,"text");
                 if(art==null)throw new InvalidOperationException("Missing vanilla item image");
                 art.sprite=pictures[k]!=null?pictures[k]:item.iconSprite;
@@ -98,12 +100,19 @@ namespace AE {
             }
             Logger.LogInfo("AE | build strip: 5+5, category="+storageCategory+", pitch="+step+", lift="+row.Lift+", center gap="+row.Gap);
         }
+        int pressedKey=-1;float pressedAt;
         void SelectFromStrip(int k){
             if(!Ready || !placedReady || conflict || fault!="" || deviceError!="" || k<0||k>=keys.Length)return;
             var player=GameMain.mainPlayer;var dev=Devices.All[k];
             if(player.factory==null)return;
             try{
                 if(!Known(dev.Gate)){JumpToTech(dev.Gate);return;}
+                // As on a vanilla key, a double click opens the crafting window at this building.
+                bool twice=pressedKey==k && Time.unscaledTime-pressedAt<.4f;pressedKey=twice?-1:k;pressedAt=Time.unscaledTime;
+                if(twice){
+                    waitingBuild=-1;if(player.inhandItemId==dev.Item && player.inhandItemCount==0)player.SetHandItems(0,0,0);
+                    CloseNetwork();UIRoot.instance.uiGame.FocusOnReplicate(dev.Item);return;
+                }
                 if(player.inhandItemCount>0){UIRealtimeTip.Popup("请先放回手中的物品",false,2);return;}
                 if(player.inhandItemId==dev.Item){
                     player.SetHandItems(0,0,0);return;
